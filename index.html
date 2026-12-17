@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<title>Spot the Pro Prompt</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+main{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
+.brand{font:700 17px var(--head);display:flex;gap:9px;align-items:center;justify-content:space-between}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);display:inline-block;margin-right:8px}
+.me{font:500 13px var(--head);color:var(--mute)}
+#v{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:18px}
+h1{font-size:40px}h2{font-size:28px}
+p.m{color:var(--mute)}
+.panel{padding:22px}
+label{display:block;font:500 14px var(--head);color:var(--mute);margin:14px 0 6px}
+input[type=text],input[type=email],input[type=tel]{width:100%;font:16px var(--body);color:var(--ink);background:rgba(5,8,20,.6);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.ck{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--mute)}
+.ck input{width:22px;height:22px;flex:none;accent-color:#3ef2ff;margin-top:1px}
+.full{width:100%;margin-top:20px;font-size:18px;padding:15px}
+.out{padding:16px;font-size:15px;line-height:1.5;white-space:pre-line;max-height:34vh;overflow:auto}
+.out b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;margin-right:8px;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#05070f;font:700 16px var(--head)}
+.out.B b{background:linear-gradient(135deg,var(--violet),var(--mag))}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.ab button{font:700 40px var(--head);height:92px;border-radius:20px;color:#05070f;border:0;background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:0 10px 40px rgba(62,242,255,.35);cursor:pointer}
+.ab button+button{background:linear-gradient(135deg,var(--violet),var(--mag));box-shadow:0 10px 40px rgba(255,62,200,.3)}
+.ab button:active{transform:scale(.96)}
+.timer{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--mag));transition:width .25s linear}
+.center{text-align:center}
+.huge{font:700 64px var(--head)}
+.res{font:700 30px var(--head)}.res.ok{color:var(--good)}.res.no{color:var(--bad)}
+.orb{width:120px;height:120px;border-radius:50%;margin:0 auto;background:conic-gradient(from 0deg,var(--cyan),var(--violet),var(--mag),var(--cyan));animation:spin 3s linear infinite;filter:blur(1px);box-shadow:0 0 60px rgba(139,92,255,.5)}
+.orb::after{content:"";display:block;width:84px;height:84px;margin:18px;border-radius:50%;background:var(--bg)}
+@keyframes spin{to{transform:rotate(1turn)}}
+.small{font-size:13px;color:var(--mute)}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span><span class="dot pulse"></span>Spot the <span class="grad">Pro Prompt</span></span><span class="me" id="me"></span></div>
+  <div id="v"></div>
+</main>
+<script src="config.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="fx.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),V=$("#v");
+const room=new URLSearchParams(location.search).get("r")||CFG.room;
+let me={};try{me=JSON.parse(localStorage.getItem("spp-me-"+room))||{}}catch(e){}
+if(!me.cid)me.cid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());
+function store(){try{localStorage.setItem("spp-me-"+room,JSON.stringify(me))}catch(e){}}
+let peer,conn,last=null,tick,joined=!!me.name;
+
+function joinForm(){
+  V.innerHTML=`<div class="rise"><h1>Join the <span class="grad">game</span></h1><p class="m" style="margin-top:8px">Pick a nickname. It shows on the leaderboard.</p></div>
+  <form class="glass panel rise" id="f" style="animation-delay:.1s">
+    <label for="nm">Nickname</label><input type="text" id="nm" maxlength="20" autocomplete="nickname" required value="${esc(me.name||"")}">
+    <label for="em">Email (optional)</label><input type="email" id="em" autocomplete="email" value="${esc(me.email||"")}">
+    <label for="ph">WhatsApp (optional)</label><input type="tel" id="ph" autocomplete="tel" value="${esc(me.phone||"")}">
+    <label class="ck"><input type="checkbox" id="cs"> <span>Send me details about the Generative AI program from ${esc(CFG.partner)}.</span></label>
+    <p class="small" style="margin-top:10px">Leave your contact to get the program details and to be reached if you win.</p>
+    <button class="btn full pulse" type="submit">Enter the game</button><div class="err" id="fe"></div>
+  </form>`;
+  $("#f").onsubmit=e=>{e.preventDefault();const n=$("#nm").value.trim();if(!n){$("#fe").textContent="Add a nickname first.";return}
+    Object.assign(me,{name:n,email:$("#em").value.trim(),phone:$("#ph").value.trim(),consent:$("#cs").checked});store();joined=true;sendJoin();waiting("Connecting…")};
+}
+function waiting(t,sub){V.innerHTML=`<div class="center rise"><div class="orb"></div><h2 style="margin-top:28px">${esc(t)}</h2>${sub?`<p class="m" style="margin-top:8px">${esc(sub)}</p>`:""}</div>`}
+
+function connect(){
+  if(peer&&!peer.destroyed){try{peer.destroy()}catch(e){}}
+  peer=new Peer({debug:0});
+  peer.on("open",()=>{conn=peer.connect("spp-"+room,{reliable:true});
+    conn.on("open",()=>{if(joined)sendJoin()});
+    conn.on("data",onState);
+    conn.on("close",retry);conn.on("error",retry);
+  });
+  peer.on("error",e=>{if(joined)waiting("Reconnecting…","Hang on, the game will continue.");retry()});
+}
+let rt;function retry(){clearTimeout(rt);rt=setTimeout(connect,2500)}
+function sendJoin(){if(conn&&conn.open)conn.send({t:"join",cid:me.cid,name:me.name,email:me.email,phone:me.phone,consent:me.consent})}
+
+function onState(s){
+  if(!s||s.t!=="s")return;last=s;clearInterval(tick);
+  $("#me").textContent=s.name?s.name+" · "+s.score.toLocaleString()+" pts":"";
+  if(s.k==="lobby")return waiting("You're in!","Watch the big screen. Round 1 starts soon.");
+  if(s.k==="vote"){
+    if(s.voted)return waiting("Locked in: "+s.voted,"Wait for the reveal…");
+    const end=Date.now()+s.left,total=CFG.voteSeconds*1000;
+    if(s.left<=0)return waiting("Time's up","Watch the reveal on the big screen.");
+    V.innerHTML=`<div class="rise"><div class="small">Round ${s.i+1} of ${s.n} · ${esc(s.title)}</div><p class="m" style="margin-top:6px">${esc(s.scenario)}</p><h2 style="margin-top:10px">Which came from the <span class="grad">pro prompt</span>?</h2></div>
+    <div class="timer"><i id="ti"></i></div>
+    <div class="out glass A rise"><b>A</b>${esc(s.A)}</div><div class="out glass B rise" style="animation-delay:.1s"><b>B</b>${esc(s.B)}</div>
+    <div class="ab"><button id="vA">A</button><button id="vB">B</button></div>`;
+    const t=()=>{const l=end-Date.now();$("#ti").style.width=Math.max(0,l/total*100)+"%";if(l<=0){clearInterval(tick);waiting("Time's up","Watch the reveal on the big screen.")}};t();tick=setInterval(t,250);
+    ["A","B"].forEach(c=>$("#v"+c).onclick=()=>{if(navigator.vibrate)navigator.vibrate(30);conn&&conn.open&&conn.send({t:"vote",cid:me.cid,i:s.i,c});clearInterval(tick);waiting("Locked in: "+c,"Wait for the reveal…")});
+    return;
+  }
+  if(s.k==="reveal"||s.k==="prompts"){
+    const ok=s.voted&&s.voted===s.pro;
+    V.innerHTML=`<div class="center rise"><div class="res ${ok?"ok":"no"}">${!s.voted?"No vote this round":ok?"You spotted it!":"Not this time"}</div>
+    <div class="huge grad" style="margin-top:8px">+${(s.pts||0).toLocaleString()}</div><p class="m">The pro prompt was <b>${s.pro}</b></p>
+    <div class="glass panel" style="margin-top:22px"><div class="small">Your rank</div><div class="huge">#${s.rank}</div><div class="small">of ${s.players} players</div></div></div>`;
+    if(ok&&window.confetti)confetti(90);return;
+  }
+  if(s.k==="board")return V.innerHTML=`<div class="center rise"><div class="small">After round ${s.i+1}</div><div class="huge grad">#${s.rank}</div><p class="m">${s.score.toLocaleString()} points · ${s.players} players</p><p style="margin-top:18px">${s.i+1<s.n?"Next round coming up…":"Final results next…"}</p></div>`;
+  if(s.k==="final"){
+    V.innerHTML=`<div class="center rise"><div class="small">Final rank</div><div class="huge grad">#${s.rank}</div><p class="m">${s.score.toLocaleString()} points</p></div>
+    <div class="glass panel rise scan" style="animation-delay:.2s"><h2>Want to be the <span class="grad">pro</span>?</h2><p class="m" style="margin-top:8px">The Generative AI program: 10 live sessions, hands-on, ending with your own capstone project.</p>
+    ${s.apply&&/^https:\/\//.test(s.apply)?`<a class="btn full pulse" style="display:block;text-align:center;text-decoration:none" href="${esc(s.apply)}" target="_blank" rel="noopener">Apply now</a>`:`<p style="margin-top:14px">The application link is coming up in the chat.</p>`}</div>`;
+    if(s.rank===1&&window.confetti)confetti(200);
+  }
+}
+if(joined)waiting("Connecting…");else joinForm();
+connect();
+}
+</script>
+</body>
+</html>

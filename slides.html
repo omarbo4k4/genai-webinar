@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generative AI Webinar · Slides</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+body{overflow:hidden;background:#03050c}
+#deck{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;z-index:1}
+.s{position:absolute;inset:0;padding:90px 110px;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transform:scale(1.04);filter:blur(8px);transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1),filter .8s,visibility 0s .9s}
+.s.on{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1),filter .8s}
+.s.past{transform:scale(.96)}
+.k{font:500 26px var(--head);color:var(--cyan);margin-bottom:18px}
+.s h1{font-size:112px}.s h2{font-size:80px}.s h3{font-size:40px}
+.lead{font-size:34px;color:var(--mute);margin-top:28px;max-width:30ch;line-height:1.35}
+.b{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.b.in{opacity:1;transform:none}
+.row{display:grid;gap:36px;margin-top:50px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}
+.box{padding:36px}
+.box h3{margin-bottom:12px}.box p{font-size:26px;color:var(--mute);line-height:1.4}
+.qrw{width:400px;aspect-ratio:1;background:#fff;border-radius:22px;padding:14px;box-shadow:0 0 80px rgba(62,242,255,.4)}
+.url{font:500 24px var(--head);color:var(--cyan);margin-top:18px;word-break:break-all;max-width:560px}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:70px;align-items:center}
+.opt{font:600 34px var(--head);padding:22px 30px;margin-top:18px;display:flex;gap:22px;align-items:center}
+.opt span{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#05070f}
+.round .num{font:700 300px/0.85 var(--head)}
+.badge{display:inline-flex;gap:12px;align-items:center;font:600 24px var(--head);padding:12px 22px;border-radius:99px;background:var(--glass2);border:1px solid var(--line);margin-top:34px}
+.backup{position:absolute;inset:60px 80px;display:none;flex-direction:column;gap:24px}
+.s.bk .backup{display:flex}.s.bk .main{display:none}
+.backup .pair{display:grid;grid-template-columns:1fr 1fr;gap:30px;flex:1;min-height:0}
+.backup .out{padding:30px;font-size:25px;line-height:1.5;white-space:pre-line;overflow:hidden}
+.backup .out b{font:700 40px var(--head);display:block;margin-bottom:12px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:50px}
+.vs .box ul{list-style:none;padding:0;margin-top:18px}.vs li{font-size:28px;padding:12px 0;border-top:1px solid var(--line);color:var(--mute)}
+.vs .hi li{color:var(--ink)}
+.myth{padding:30px 34px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;margin-top:20px}
+.myth .q{font:600 34px var(--head);color:var(--mute);text-decoration-color:var(--bad)}
+.myth .a{font:600 32px var(--head)}
+.myth.done .q{text-decoration:line-through}
+.stat{padding:34px}
+.stat .from{font:500 26px var(--head);color:var(--mute)}
+.stat .to{font:700 84px var(--head);margin:6px 0}
+.stat p{font-size:24px;color:var(--mute)}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:60px;position:relative}
+.path::before{content:"";position:absolute;left:4%;right:4%;top:34px;height:4px;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--mag));box-shadow:0 0 20px rgba(139,92,255,.6)}
+.node{position:relative;padding-top:90px}
+.node::before{content:"";position:absolute;top:16px;left:0;width:40px;height:40px;border-radius:50%;background:var(--bg);border:4px solid var(--cyan);box-shadow:0 0 24px var(--cyan)}
+.node:last-child::before{border-color:var(--mag);box-shadow:0 0 30px var(--mag)}
+.node h3{font-size:34px}.node p{font-size:23px;color:var(--mute);margin-top:10px}
+.facts{display:flex;gap:18px;flex-wrap:wrap;margin-top:30px}
+.decode{font:700 120px/1.05 var(--head);text-align:center}
+.center{text-align:center;align-items:center}
+.cta{display:grid;grid-template-columns:1.2fr .8fr;gap:70px;align-items:center}
+.cta li{font-size:30px;margin:14px 0;color:var(--mute)}.cta li b{color:var(--ink)}
+.ph{width:340px;aspect-ratio:1;border:2px dashed var(--line);border-radius:22px;display:grid;place-items:center;text-align:center;font:500 24px var(--head);color:var(--mute);padding:30px}
+#ui{position:fixed;top:16px;right:16px;z-index:5;display:flex;gap:8px;align-items:center;transition:opacity .4s}
+#ui span{font:500 14px var(--head);color:var(--mute);padding:0 8px}
+#prog{position:fixed;left:0;bottom:0;height:3px;z-index:5;background:linear-gradient(90deg,var(--cyan),var(--mag));transition:width .6s}
+:fullscreen #ui{opacity:0}:fullscreen #ui:hover{opacity:1}
+#hint{position:fixed;left:16px;bottom:14px;z-index:5;font:500 13px var(--head);color:var(--mute)}
+:fullscreen #hint{display:none}
+</style>
+</head>
+<body>
+<div id="ui"><span id="cnt"></span><button class="btn" id="prev" aria-label="Previous">◀</button><button class="btn" id="nx" aria-label="Next">▶</button><button class="btn pulse" id="present">▶ Present</button></div>
+<div id="prog"></div>
+<div id="hint">→ / Space next · ← back · F full screen · B backup voting on round slides</div>
+<div id="deck"></div>
+
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="fx.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),R=ROUNDS;
+const roundSlide=i=>`<section class="s round" data-round="${i}"><div class="main"><div class="k">Live game</div><div style="display:flex;align-items:flex-end;gap:60px"><div class="num grad">0${i+1}</div><div><h2>${esc(R[i].title)}</h2><p class="lead">Two outputs. Same task. Which one came from the pro prompt?</p></div></div><div class="badge"><span class="dot pulse" style="width:12px;height:12px;border-radius:50%;background:var(--cyan)"></span>Vote on your phone</div></div>
+<div class="backup"><h3>Round ${i+1} · ${esc(R[i].title)} <span style="color:var(--mute);font-size:28px">· type A or B in the chat</span></h3><div class="pair"><div class="out glass"><b class="grad">A</b>${esc(i%2?R[i].pro:R[i].lazy)}</div><div class="out glass"><b class="grad">B</b>${esc(i%2?R[i].lazy:R[i].pro)}</div></div></div></section>`;
+
+const S=[
+`<section class="s"><div class="k">${esc(CFG.partner)} · Live webinar</div><h1>Spot the<br><span class="grad">Pro Prompt</span></h1><p class="lead">Why some people get ten times more out of the same AI.</p><div class="badge">${esc(CFG.presenter)}</div></section>`,
+`<section class="s"><div class="split"><div><div class="k">Before we start</div><h2>Grab your phone.<br><span class="grad">Join the game.</span></h2><p class="lead">Three rounds, a live leaderboard and a winner. Scan the code to enter.</p></div><div><div class="qrw pulse" id="qr1"></div><div class="url" id="u1"></div></div></div></section>`,
+`<section class="s"><div class="k">Quick poll · answer in the chat</div><h2>How do you use AI<br>at work today?</h2><div style="margin-top:30px;max-width:900px"><div class="opt glass b"><span>1</span>Never, not yet</div><div class="opt glass b"><span>2</span>Sometimes, for quick questions</div><div class="opt glass b"><span>3</span>Daily, for real tasks</div></div></section>`,
+`<section class="s center"><div class="k">Let's start with something real</div><h1>Same AI.<br><span class="grad">Different results.</span></h1><p class="lead b" style="margin-inline:auto">One messy spreadsheet. One question. Watch.</p></section>`,
+roundSlide(0),
+`<section class="s"><div class="k">The AI gap</div><h2>Using AI is not the same as<br><span class="grad">being fluent in AI</span></h2><div class="vs"><div class="box glass b"><h3>Most people</h3><ul><li>Ask one question</li><li>Take the first answer</li><li>Treat it like a search engine</li><li>Get generic results</li></ul></div><div class="box glass hi b scan"><h3 class="grad">AI-fluent professionals</h3><ul><li>Give context and a role</li><li>Shape the output they need</li><li>Treat it like a teammate</li><li>Get work they can ship</li></ul></div></div><p class="lead b" style="max-width:none">The gap isn't access. Everyone has the same free tools. <b style="color:var(--ink)">The gap is skill.</b></p></section>`,
+roundSlide(1),
+`<section class="s"><div class="k">Myths vs. reality</div><h2>Three things that <span class="grad">stop people</span></h2>
+<div class="myth glass b"><div class="q">“AI will take my job.”</div><div class="a">People who use AI well will outpace those who don't.</div></div>
+<div class="myth glass b"><div class="q">“I need to know coding.”</div><div class="a">No coding needed. Built for professionals at any level.</div></div>
+<div class="myth glass b"><div class="q">“I need expensive subscriptions.”</div><div class="a">Everything hands-on with free tools.</div></div></section>`,
+`<section class="s"><div class="k">What AI fluency looks like</div><h2>Imagine getting this time <span class="grad">back</span></h2><div class="row c3"><div class="stat glass b scan"><div class="from">Weekly report · 3 hours</div><div class="to grad"><span data-n="20">0</span> min</div><p>Data summarised, charts drafted, ready to send</p></div><div class="stat glass b scan"><div class="from">Social ad · 2 days</div><div class="to grad"><span data-n="30">0</span> min</div><p>Copy, visual and variations, no designer needed</p></div><div class="stat glass b scan"><div class="from">Inbox · 90 minutes</div><div class="to grad"><span data-n="25">0</span> min</div><p>Replies drafted in your tone, priorities flagged</p></div></div><p class="small b" style="margin-top:26px;font-size:20px;color:var(--mute)">Typical examples of everyday tasks.</p></section>`,
+roundSlide(2),
+`<section class="s"><div class="k">The Generative AI program</div><h2>From using AI to <span class="grad">building with it</span></h2><div class="facts b"><span class="badge" style="margin:0">10 live sessions</span><span class="badge" style="margin:0">40 hours</span><span class="badge" style="margin:0">Online · twice a week</span><span class="badge" style="margin:0">Free tools</span></div>
+<div class="path"><div class="node b"><h3>Use</h3><p>From casual questions to real results</p></div><div class="node b"><h3>Work</h3><p>AI as a daily teammate for your tasks</p></div><div class="node b"><h3>Build</h3><p>Your own AI-powered tools and agents</p></div><div class="node b"><h3 class="grad">Capstone</h3><p>A project you built, ready to show</p></div></div>
+<p class="lead b" style="max-width:none;font-size:28px">You'll work inside a company we created for you, solving its real problems with AI.</p></section>`,
+`<section class="s center"><div class="k">The game is over</div><h1>And the winner<br><span class="grad">is…</span></h1><p class="lead" style="margin-inline:auto">Switch to the game screen for the final leaderboard.</p></section>`,
+`<section class="s center" data-decode="1"><div class="k b">One more thing</div><div class="decode grad" id="dc">&nbsp;</div></section>`,
+`<section class="s center"><h2>By the end of this program,<br><span class="grad">you'll build things like this yourself.</span></h2></section>`,
+`<section class="s"><div class="cta"><div><div class="k">Join the next cohort</div><h2>Generative AI<br><span class="grad">program</span></h2><ul style="list-style:none;padding:0;margin-top:30px"><li class="b"><b>Starts:</b> ${esc(CFG.startDate)}</li><li class="b"><b>Format:</b> ${esc(CFG.schedule)}</li><li class="b"><b>For:</b> professionals at any level, no coding</li><li class="b"><b>Fee:</b> ${esc(CFG.price)}</li></ul></div><div id="apq"></div></div></section>`,
+`<section class="s center"><h1>Your <span class="grad">questions</span></h1><p class="lead" style="margin-inline:auto">Ask in the chat. The application link is there too.</p></section>`
+];
+const deck=$("#deck");deck.innerHTML=S.join("");
+const slides=[...deck.children];let cur=0,built=0;
+
+// QR codes
+try{makeQR($("#qr1"),gameLink());$("#u1").textContent=gameLink()}catch(e){}
+if(/^https:\/\//.test(CFG.applyUrl)){$("#apq").innerHTML=`<div class="qrw" id="qr2"></div><div class="url">Scan to apply</div>`;makeQR($("#qr2"),CFG.applyUrl)}
+else $("#apq").innerHTML=`<div class="ph">Application link<br>in the chat</div>`;
+
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);deck.style.transform=`scale(${s}) translate(-50%,-50%)`;deck.style.transformOrigin="0 0";deck.style.left="50%";deck.style.top="50%";deck.style.transform=`translate(-50%,-50%) scale(${s})`;deck.style.transformOrigin="center"}
+addEventListener("resize",fit);fit();
+
+function steps(el){return [...el.querySelectorAll(".b")]}
+function show(n,fromBack){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>{s.classList.toggle("on",k===n);s.classList.toggle("past",k<n);s.classList.remove("bk")});
+  cur=n;const bs=steps(slides[n]);built=fromBack?bs.length:0;bs.forEach((b,k)=>b.classList.toggle("in",k<built));
+  $("#cnt").textContent=(n+1)+" / "+slides.length;$("#prog").style.width=((n+1)/slides.length*100)+"%";
+  if(slides[n].dataset.decode)decode($("#dc"),"This entire game\nwas built with AI.");
+  if(fromBack)afterBuild(slides[n]);
+  try{history.replaceState(null,"","#"+(n+1))}catch(e){}
+}
+function afterBuild(sl){
+  sl.querySelectorAll(".b.in [data-n]").forEach(el=>{if(el.dataset.done)return;el.dataset.done=1;const to=+el.dataset.n,t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
+  sl.querySelectorAll(".myth.b.in").forEach(m=>setTimeout(()=>m.classList.add("done"),500));
+}
+function next(){const bs=steps(slides[cur]);if(built<bs.length){bs[built++].classList.add("in");afterBuild(slides[cur])}else show(cur+1)}
+function prev(){if(built>0&&steps(slides[cur]).length&&built<steps(slides[cur]).length){show(cur,false)}else show(cur-1,true)}
+
+let dtimer;
+function decode(el,text){
+  clearInterval(dtimer);const chars="!<>-_\\/[]{}—=+*^?#01AI";let f=0;const total=60;
+  dtimer=setInterval(()=>{f++;let out="";for(let i=0;i<text.length;i++){const c=text[i];if(c==="\n"||c===" "){out+=c;continue}out+=f/total>i/text.length?c:chars[Math.random()*chars.length|0]}el.textContent=out;el.style.whiteSpace="pre-line";if(f>=total){clearInterval(dtimer);el.textContent=text;confetti(180)}},45);
+}
+
+$("#nx").onclick=next;$("#prev").onclick=prev;
+$("#present").onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen()).catch(()=>{})};
+addEventListener("keydown",e=>{
+  if(["ArrowRight"," ","PageDown","Enter"].includes(e.key)){e.preventDefault();next()}
+  else if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==="f"||e.key==="F")$("#present").click();
+  else if((e.key==="b"||e.key==="B")&&slides[cur].dataset.round!=null)slides[cur].classList.toggle("bk");
+});
+addEventListener("click",e=>{if(e.target.closest("#ui"))return;if(document.fullscreenElement)next()});
+const start=parseInt(location.hash.slice(1));show(isNaN(start)?0:start-1);
+}
+</script>
+</body>
+</html>
