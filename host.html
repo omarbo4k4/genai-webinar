@@ -176,7 +176,7 @@ function go(n){
   S.step=Math.max(0,Math.min(STEPS.length-1,n));const st=STEPS[S.step];
   if(st.k==="vote"&&!S.ends[st.i])S.ends[st.i]=Date.now()+VS;
   if(st.k==="reveal")score(st.i);
-  save();render();broadcast();
+  save();render();broadcast();updateCounts();
 }
 function render(){
   clearInterval(timer);const st=STEPS[S.step];
