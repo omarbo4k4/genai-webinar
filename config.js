@@ -10,7 +10,7 @@ window.CFG = {
 
   // Call to action (leave applyUrl "" to hide the Apply button on phones)
   applyUrl: "",
-  startDate: "[Start date]",
+  startDate: "To be decided",
   schedule: "Online · twice a week",
   price: "[Price]",
   presenter: "Omar Ali",
